@@ -321,6 +321,22 @@ const STOTAL=SDONE.reduce((a,x)=>a+x.n,0);
 const SPCT=Math.round(SDONE.length/STATIC.length*100);
 const SMAX=SDONE.reduce((m,x)=>x.n>m.n?x:m);
 const SRES={s1:SDONE.length+' / '+STATIC.length,s2:STOTAL,s3:(STOTAL/SDONE.length).toFixed(1),s4:SMAX.n};
+
+/* Automation (Selenium + TestNG): tests = automated test cases, p = passed, f = failed, bugs = defects (null if not tracked), link = GitHub link ('' = hidden) */
+const AUTO_STACK=['Java','Selenium WebDriver','TestNG','Maven','Page Object Model'];
+const AUTO=[
+ {name:'Login',tests:13,p:3,f:10,bugs:null,covers:[],link:''},
+ {name:'Register Page',tests:5,p:4,f:1,bugs:null,covers:[],link:''},
+ {name:'Home Page',tests:5,p:5,f:0,bugs:null,covers:[],link:''},
+ {name:'Cart Page',tests:6,p:5,f:1,bugs:null,covers:[],link:''},
+ {name:'Categories',tests:5,p:4,f:1,bugs:null,covers:[],link:''},
+
+];
+const RESULTS_AUTO=(()=>{
+  const p=sumOf(AUTO,'p'),f=sumOf(AUTO,'f'),run=p+f,t=sumOf(AUTO,'tests');
+  return {cases:t||null,bugs:AUTO.some(x=>x.bugs!=null)?sumOf(AUTO,'bugs'):null,passed:run?p:null,failed:run?f:null};
+})();
+
 const EXEC_WEB=execPct(STORIES),EXEC_MOB=execPct(MSTORIES);
 const TYPES=[
  {id:'static',short:'Static',sub:'(User Story Review)',name:'Static (User Story Review)',
@@ -341,7 +357,7 @@ const TYPES=[
   icon:'<svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="34" y="10" width="52" height="100" rx="10"/><path d="M52 94h16"/></svg>'},
  {id:'automation',short:'Automation',name:'Automation Testing',
   bullets:['Turn repeatable checks into executable scripts','Run the scripts against the application and collect the outcome','Keep a summary report of what passed and failed'],
-  steps:[['Test script writing',null],['Execution',null],['Summary report',null]],
+  steps:[['Test script writing',100],['Execution',100],['Summary report',100]],
   icon:'<svg class="ico" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="34" width="68" height="56" rx="12"/><path d="M60 34V16M52 16h16M46 60h.1M74 60h.1M46 76h28"/></svg>'},
  {id:'database',short:'Database',name:'Database Testing',
   bullets:['Compare stored data with the expected application outcomes','Verify records are created, updated and removed correctly'],
@@ -382,6 +398,19 @@ function staticSection(){
     :`<div class="glass st" style="--c:var(--cyan)"><h4>${x.name}</h4><div class="pc">${x.n}<small> comments</small></div><div class="meta">Static review of the user story</div><div class="lnks"><a class="lnk" href="assets/static/${x.file}.pdf" target="_blank" rel="noopener noreferrer">Review sheet ${ext}</a></div></div>`).join('');
   return `<h3 class="sh">Review comments by user story</h3><div class="bar" style="margin:12px 0 0"></div>
   <p class="snote">${SDONE.length} of ${STATIC.length} user stories reviewed · NovaMart web app.</p>
+  <div class="stories">${cards}</div>`;
+}
+
+function automationSection(){
+  const col=v=>v>=80?'var(--lime)':v>=60?'var(--cyan)':'var(--coral)';
+  const cards=AUTO.map(x=>{
+    const run=x.p+x.f,pass=run?Math.round(x.p/run*100):null;
+    const chips=(x.covers||[]).map(t=>`<span style="color:var(--cyan)">${t}</span>`).join('');
+    return `<div class="glass st" style="--c:${pass==null?'var(--cyan)':col(pass)}"><h4>${x.name}</h4><div class="pc">${x.tests}<small> test cases</small></div>${pass==null?'':`<div class="m"><i style="--v:${pass}%"></i></div>`}<div class="meta">${pass==null?'Automated with Selenium &amp; TestNG':`${x.p} pass · ${x.f} fail`}</div>${chips?`<div class="chips">${chips}</div>`:''}${x.link?`<div class="lnks"><a class="lnk" href="${x.link}" target="_blank" rel="noopener noreferrer">View automation on GitHub ${ext}</a></div>`:''}</div>`;
+  }).join('');
+  return `<h3 class="sh">Automation by user story</h3><div class="bar" style="margin:12px 0 0"></div>
+  <p class="snote">${AUTO.length} user stories automated · NovaMart web app.</p>
+  <div class="glass appcard" style="--c:var(--lime);margin-top:22px"><div><small>Tech stack</small><div class="chips" style="margin-top:6px">${AUTO_STACK.map(t=>`<span style="color:var(--lime)">${t}</span>`).join('')}</div></div></div>
   <div class="stories">${cards}</div>`;
 }
 
@@ -445,7 +474,7 @@ overview(){
 },
 testing(arg){
   const t=TYPES.find(x=>x.id===arg)||TYPES[0];
-  const R=t.id==='manual'?RESULTS:t.id==='mobile'?RESULTS_MOB:t.id==='static'?SRES:{};
+  const R=t.id==='manual'?RESULTS:t.id==='mobile'?RESULTS_MOB:t.id==='static'?SRES:t.id==='automation'?RESULTS_AUTO:{};
   const RDEFS=t.id==='static'?[['Stories reviewed','s1','var(--cyan)'],['Review comments','s2','var(--coral)'],['Avg per story','s3','var(--lime)'],['Most comments','s4','var(--blue)']]:[['Test cases','cases','var(--cyan)'],['Bugs','bugs','var(--coral)'],['Passed','passed','var(--lime)'],['Failed','failed','var(--blue)']];
   return `<div class="wrap">
   <div class="page-head"><div class="page-count">Testing portfolio · 03 of 05</div><h1>Testing Types</h1><div class="bar"></div><p>Explore our testing categories. Select a tab to see what each type covers.</p></div>
@@ -458,7 +487,7 @@ testing(arg){
     <h3>Activities</h3><div class="bar" style="margin:12px 0 0"></div>
     <div class="acts-list">${t.steps.map(([n,v])=>`<div class="act"><span class="name">${n}</span><div class="meter" role="progressbar" aria-label="${n}" aria-valuemin="0" aria-valuemax="100" ${v==null?'':`aria-valuenow="${v}"`}><i style="--v:${v||0}%"></i></div><em>${v==null?'Pending':v+'%'}</em></div>`).join('')}</div>
     <div class="results">${RDEFS.map(([l,k,c])=>`<div class="glass res" style="--c:${c}"><small>${l}</small><strong>${pend(R[k])}</strong><p>${R[k]==null?'Results pending':''}</p></div>`).join('')}</div>
-    ${t.id==='static'?staticSection():t.id==='manual'?storiesSection(STORIES,'Test summary by user story','NovaMart web app'):t.id==='mobile'?storiesSection(MSTORIES,'Test summary by feature','Swag Labs mobile app · Android'):''}
+    ${t.id==='static'?staticSection():t.id==='manual'?storiesSection(STORIES,'Test summary by user story','NovaMart web app'):t.id==='mobile'?storiesSection(MSTORIES,'Test summary by feature','Swag Labs mobile app · Android'):t.id==='automation'?automationSection():''}
     <div class="glass appcard" style="--c:var(--blue)"><div><small>Website under test</small><strong>${APP_URL}</strong></div><a class="btn blue" style="min-height:46px;padding:0 24px;font-size:15px" href="${APP_URL}" target="_blank" rel="noopener noreferrer">Open website ${ext}</a></div>
   </section></div>`;
 },
