@@ -1,0 +1,27 @@
+==================================================
+AUTOMATED BUG REPORT
+==================================================
+Title          : Test failed in [test.Cart.displayedImage]
+Timestamp      : 2026-11-25_22-54-09
+Severity       : High (Auto-detected test failure)
+Status         : New
+
+Actual Result  :
+java.lang.AssertionError: BUG: Product image is incorrect in Shopping Cart! expected [https://i.imgur.com/QkIa5tT.jpeg] but found [https://placehold.co/120x120?text=No+Image]
+
+Top Stack Trace:
+  at org.testng.Assert.fail(Assert.java:111)
+  at org.testng.Assert.failNotEquals(Assert.java:1590)
+  at org.testng.Assert.assertEqualsImpl(Assert.java:150)
+  at org.testng.Assert.assertEquals(Assert.java:132)
+  at org.testng.Assert.assertEquals(Assert.java:656)
+  at test.Cart.displayedImage(Cart.java:341)
+
+Screenshot     :
+Failed to capture screenshot: Session ID is null. Using WebDriver after calling quit()?
+Build info: version: '4.35.0', revision: '1c58e5028b'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '25.0.1'
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Command: [null, screenshot {}]
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 158.0.8127.37, chrome: {chromedriverVersion: 158.0.8127.88 (0cefb18236a2..., userDataDir: C:\Users\mohamed\AppData\Lo...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:61511}, goog:processID: 22520, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), se:cdp: ws://localhost:61511/devtoo..., se:cdpVersion: 158.0.8127.37, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10...., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+==================================================

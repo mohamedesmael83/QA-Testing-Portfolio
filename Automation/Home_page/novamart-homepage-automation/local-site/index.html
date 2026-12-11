@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NovaMart - Home Page</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f9fafb; color: #111827; }
+    header { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+    #brand-logo { font-size: 24px; font-weight: bold; color: #1d4ed8; text-decoration: none; }
+    #search-input { padding: 8px 12px; width: 280px; font-size: 15px; }
+    .categories { display: flex; gap: 12px; margin-bottom: 24px; }
+    .category-link { padding: 8px 14px; background: #e5e7eb; color: #111827; text-decoration: none; border-radius: 6px; }
+    .products { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 16px; }
+    .product-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 14px; cursor: pointer; }
+    .hidden { display: none; }
+    #no-results-message { padding: 16px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 8px; margin-top: 16px; }
+    #details-view { margin-top: 24px; padding: 18px; background: #fff; border: 1px solid #93c5fd; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" id="brand-logo" onclick="resetHome()">NovaMart</a>
+    <input type="text" id="search-input" placeholder="Search products..." onkeydown="handleSearchKey(event)" />
+  </header>
+
+  <h1 id="page-heading">Home Page</h1>
+
+  <div class="categories">
+    <a href="#electronics" class="category-link" onclick="filterByCategory('Electronics', event)">Electronics</a>
+    <a href="#fashion" class="category-link" onclick="filterByCategory('Fashion', event)">Fashion</a>
+    <a href="#home" class="category-link" onclick="filterByCategory('Home', event)">Home</a>
+  </div>
+
+  <div class="products" id="products-list">
+    <div class="product-card" data-name="Gaming Laptop" data-category="Electronics" data-price="$950" onclick="openDetails(this)">
+      <h3>Gaming Laptop</h3>
+      <p>$950</p>
+    </div>
+    <div class="product-card" data-name="Wireless Headphones" data-category="Electronics" data-price="$120" onclick="openDetails(this)">
+      <h3>Wireless Headphones</h3>
+      <p>$120</p>
+    </div>
+    <div class="product-card" data-name="Running Shoes" data-category="Fashion" data-price="$85" onclick="openDetails(this)">
+      <h3>Running Shoes</h3>
+      <p>$85</p>
+    </div>
+  </div>
+
+  <div id="no-results-message" class="hidden">No products found matching your search.</div>
+
+  <div id="details-view" class="hidden">
+    <h2 id="product-title"></h2>
+    <p id="product-price"></p>
+    <button type="button" onclick="resetHome()">Back to Home</button>
+  </div>
+
+  <script>
+    function handleSearchKey(event) {
+      if (event.key === "Enter") {
+        runSearch(event.target.value.trim().toLowerCase());
+      }
+    }
+
+    function runSearch(query) {
+      document.getElementById("details-view").classList.add("hidden");
+      const cards = Array.from(document.querySelectorAll(".product-card"));
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const matches = query === "" || name.includes(query);
+        card.classList.toggle("hidden", !matches);
+        if (matches) visibleCount++;
+      });
+
+      document.getElementById("page-heading").textContent = query ? `Search: ${query}` : "Home Page";
+      document.getElementById("no-results-message").classList.toggle("hidden", visibleCount > 0);
+    }
+
+    function filterByCategory(categoryName, event) {
+      if (event) event.preventDefault();
+      document.getElementById("details-view").classList.add("hidden");
+      document.getElementById("no-results-message").classList.add("hidden");
+
+      const cards = Array.from(document.querySelectorAll(".product-card"));
+      cards.forEach(card => {
+        card.classList.toggle("hidden", card.dataset.category !== categoryName);
+      });
+
+      document.getElementById("page-heading").textContent = categoryName;
+    }
+
+    function openDetails(cardElement) {
+      document.getElementById("details-view").classList.remove("hidden");
+      document.getElementById("product-title").textContent = cardElement.dataset.name;
+      document.getElementById("product-price").textContent = cardElement.dataset.price;
+    }
+
+    function resetHome() {
+      document.getElementById("search-input").value = "";
+      document.getElementById("details-view").classList.add("hidden");
+      document.getElementById("no-results-message").classList.add("hidden");
+      document.getElementById("page-heading").textContent = "Home Page";
+      document.querySelectorAll(".product-card").forEach(card => card.classList.remove("hidden"));
+    }
+  </script>
+</body>
+</html>
